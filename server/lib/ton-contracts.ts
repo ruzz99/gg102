@@ -103,7 +103,7 @@ export function createCancelOrderMessage(orderId: number): Cell {
 }
 
 /**
- * Информация о требуемых депозитах для заказа
+ * Информация о требуемых депозитах и платежах для заказа
  */
 export function calculateRequiredDeposits(
   amountTON: number,
@@ -113,20 +113,31 @@ export function calculateRequiredDeposits(
   executorDeposit: number;
   executorPayment: number;
   serviceFee: number;
+  customerRefundOnCancel: number; // при отмене - только S, без комиссии
 } {
   const amountNano = toNano(amountTON);
-  const customerDeposit = Number(
-    amountNano + (amountNano * BigInt(serviceFeePct)) / BigInt(100),
-  );
-  const executorDeposit = Number((amountNano * BigInt(20)) / BigInt(100));
-  const executorPayment = Number((amountNano * BigInt(120)) / BigInt(100));
-  const serviceFee = Number((amountNano * BigInt(serviceFeePct)) / BigInt(100));
+
+  // Депозит заказчика: S + (S * n / 100)
+  const customerDepositNano = amountNano + (amountNano * BigInt(serviceFeePct)) / BigInt(100);
+
+  // Депозит исполнителя: S * 20 / 100
+  const executorDepositNano = (amountNano * BigInt(20)) / BigInt(100);
+
+  // Платеж исполнителю: S * 120 / 100 (включает возврат его 20% депозита)
+  const executorPaymentNano = (amountNano * BigInt(120)) / BigInt(100);
+
+  // Комиссия сервиса: S * n / 100
+  const serviceFeeNano = (amountNano * BigInt(serviceFeePct)) / BigInt(100);
+
+  // При отмене - возврат только S
+  const customerRefundNano = amountNano;
 
   return {
-    customerDeposit: Number(customerDeposit) / 1e9,
-    executorDeposit: Number(executorDeposit) / 1e9,
-    executorPayment: Number(executorPayment) / 1e9,
-    serviceFee: Number(serviceFee) / 1e9,
+    customerDeposit: Number(customerDepositNano) / 1e9,
+    executorDeposit: Number(executorDepositNano) / 1e9,
+    executorPayment: Number(executorPaymentNano) / 1e9,
+    serviceFee: Number(serviceFeeNano) / 1e9,
+    customerRefundOnCancel: Number(customerRefundNano) / 1e9,
   };
 }
 
