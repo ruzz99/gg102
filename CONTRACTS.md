@@ -1,0 +1,191 @@
+# TON Smart Contracts Integration
+
+Этот документ описывает интеграцию TON smart contracts для управления заказами и платежами в приложении FreeLTON.
+
+## Архитектура
+
+### Контракты
+
+1. **MainContract** - Главный контракт для управления всеми заказами
+   - Хранит информацию о всех заказах
+   - Управляет состояниями заказов
+   - Обрабатывает депозиты от заказчиков и исполнителей
+   - Распределяет платежи при завершении заказов
+
+2. **OrderContract** (опционально) - Контракт для каждого заказа
+   - Хранит детали конкретного заказа
+   - Управляет депозитами
+   - Может быть развернут для каждого нового заказа
+
+### Файлы контрактов
+
+- `contracts/MainContract.tact` - Главный контракт на Tact
+- `contracts/OrderContract.tact` - Контракт заказа на Tact
+
+## Развертывание контрактов
+
+### Требования
+
+1. Установить Tact компилятор:
+```bash
+npm install -g @tact-lang/tact
+```
+
+2. Установить ton-cli:
+```bash
+npm install -g @ton/cli
+```
+
+### Шаги развертывания
+
+1. **Скомпилировать контракты**:
+```bash
+cd contracts
+tact MainContract.tact
+tact OrderContract.tact
+cd ..
+```
+
+Это создаст скомпилированные файлы в `contracts/` директории.
+
+2. **Развернуть MainContract на testnet**:
+```bash
+ton contract deploy MainContract.ts 5
+```
+
+3. **Сохранить адрес контракта**:
+
+После развертывания MainContract, скопируйте адрес контракта и добавьте его в переменные окружения:
+
+```bash
+MAIN_CONTRACT_ADDRESS="EQD..." # адрес из развертывания
+```
+
+## Интеграция в приложение
+
+### Настройка сервера
+
+1. Инициализировать TON контракт конфиг в `server/index.ts`:
+
+```typescript
+import { initTonContractConfig } from "./lib/ton-contracts";
+
+// В createServer функции:
+initTonContractConfig({
+  mainContractAddress: process.env.MAIN_CONTRACT_ADDRESS || "",
+});
+```
+
+2. API endpoints для работы с контрактами:
+
+- `POST /api/orders/contracts/create-params` - Получить параметры транзакции для создания заказа
+- `GET /api/orders/:orderId/deposit-info` - Получить информацию о требуемых депозитах
+- `POST /api/orders/:orderId/customer-deposit-params` - Получить параметры для депозита заказчика
+- `POST /api/orders/:orderId/executor-deposit-params` - Получить параметры для депозита исполнителя
+- `POST /api/orders/:orderId/complete-params` - Получить параметры для заве��шения заказа
+- `POST /api/orders/:orderId/cancel-params` - Получить параметры для отмены заказа
+- `PUT /api/orders/:orderId/contract-address` - Обновить адрес контракта заказа
+
+### Использование на клиенте
+
+1. **Хук useOrderContracts**:
+
+```typescript
+import { useOrderContracts } from "@/hooks/useOrderContracts";
+
+function MyComponent() {
+  const { getCustomerDepositParams, sendCustomerDeposit } = useOrderContracts();
+  
+  // Получить информацию о депозите
+  const depositInfo = await getCustomerDepositParams(orderId);
+  
+  // Отправить депозит
+  await sendCustomerDeposit(orderId, tonConnectUI);
+}
+```
+
+2. **Компонент OrderDepositWidget**:
+
+```typescript
+import { OrderDepositWidget } from "@/components/OrderDepositWidget";
+
+<OrderDepositWidget
+  orderId={order.id}
+  priceTON={order.priceTON}
+  serviceFeePct={order.nPercent}
+  userRole="customer" // или "executor"
+  orderStatus={order.status}
+  onDepositRequired={() => {
+    // Обработать нажатие кнопки депозита
+  }}
+  onDepositComplete={() => {
+    // Обработать завершение заказа
+  }}
+/>
+```
+
+## Потоки операций
+
+### Создание заказа
+
+1. Заказчик создает заказ через `POST /api/orders`
+2. Сервер сохраняет заказ в БД
+3. Заказчик отправляет депозит через TonConnect:
+   - Сумма: `price * (1 + fee%)`
+   - Адрес: MainContract
+
+### Принятие заказа исполнителем
+
+1. Исполнитель отправляет депозит через TonConnect:
+   - Сумма: `price * 20%`
+   - Адрес: MainContract
+
+### Завершение заказа
+
+1. Заказчик вызывает "complete order"
+2. MainContract:
+   - Отправляет 120% цены исполнителю
+   - Комиссия остается на контракте
+
+### Отмена заказа
+
+1. Заказчик может отменить заказ если исполнитель еще не принял
+2. MainContract возвращает депозит заказчику
+
+## Расчеты
+
+Где `S` = цена заказа, `n` = процент комиссии сервиса
+
+- **Депозит заказчика**: `S + (S * n / 100)`
+- **Депозит исполнителя**: `S * 20 / 100` (рефундируемый)
+- **Платеж исполнителю**: `S * 120 / 100` (цена + 20% за работу)
+- **Комиссия сервиса**: `S * n / 100`
+
+## Переменные окружения
+
+```env
+MAIN_CONTRACT_ADDRESS=EQD... # адрес развернутого MainContract
+```
+
+## Дополнительные заметки
+
+1. Контракты используют сообщения (messages) вместо вызовов функций
+2. Все суммы в наноTON (1 TON = 1e9 наноTON)
+3. Требуется 0.1+ TON на контракте для обработки пересылок
+4. Тестирование на testnet перед развертыванием на mainnet
+
+## Тестирование
+
+1. Развернуть контракты на testnet
+2. Получить testnet TON из faucet
+3. Протестировать потоки через UI приложения
+4. Проверить транзакции через TonScan
+
+## Развертывание на mainnet
+
+⚠️ Перед развертыванием на mainnet:
+
+1. Проверить контракты на безопасность
+2. Протестировать все сценарии на testnet
+3. Убедиться что комиссии и расчеты правильные
+4. Иметь резервные коды для восстановления
