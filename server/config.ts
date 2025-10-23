@@ -9,6 +9,10 @@ export const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || "";
 export const APP_BASE_URL = process.env.APP_BASE_URL || "";
 export const APP_TENANT_ID = process.env.APP_TENANT_ID || null;
 
+// TON Smart Contracts
+export const TON_MAIN_CONTRACT_ADDRESS = process.env.TON_MAIN_CONTRACT_ADDRESS || "";
+export const TON_SERVICE_ADDRESS = process.env.TON_SERVICE_ADDRESS || "UQBcLz6eVP6SXz2y2pR1iOPGfbzufOFgwmroTMbQlD9svfSi";
+
 export default {
   DATABASE_URL,
   TON_API_BASE,
