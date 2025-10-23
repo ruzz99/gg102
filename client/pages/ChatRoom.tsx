@@ -4,6 +4,7 @@ import { useWalletAddress } from "@/hooks/useTon";
 import { apiUrl } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { OrderDepositWidget } from "@/components/OrderDepositWidget";
 
 interface ConversationDetail {
   id: string;
@@ -12,6 +13,15 @@ interface ConversationDetail {
   title?: string | null;
   deadlineISO?: string | null;
   orderTitle?: string | null;
+}
+
+interface OrderDetail {
+  id: string;
+  makerAddress: string;
+  takerAddress?: string | null;
+  priceTON: number;
+  nPercent: number;
+  status: string;
 }
 
 interface Message {
