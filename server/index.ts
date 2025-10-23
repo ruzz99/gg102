@@ -40,7 +40,14 @@ import {
   updateOrderContractAddress,
 } from "./routes/order-contracts";
 
-import { PING_MESSAGE, TON_API_BASE, CORS_ORIGIN } from "./config";
+import {
+  PING_MESSAGE,
+  TON_API_BASE,
+  CORS_ORIGIN,
+  TON_MAIN_CONTRACT_ADDRESS,
+  TON_SERVICE_ADDRESS,
+} from "./config";
+import { initTonContractConfig } from "./lib/ton-contracts";
 import { resetDatabase, setDefaultDeadlinesAdmin } from "./routes/admin";
 import { handleTelegramWebhook } from "./routes/telegram";
 import { ensureSelfChat } from "./routes/chat";
