@@ -22,6 +22,7 @@ interface OrderDetail {
   priceTON: number;
   nPercent: number;
   status: string;
+  contractAddr?: string;
 }
 
 interface Message {
