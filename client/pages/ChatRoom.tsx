@@ -314,6 +314,7 @@ export default function ChatRoom() {
                     : "viewer"
               }
               orderStatus={order.status}
+              contractAddress={order.contractAddr}
             />
           </div>
         )}
