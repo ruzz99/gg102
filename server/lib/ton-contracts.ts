@@ -18,6 +18,7 @@ export interface OrderState {
 
 export interface ContractConfig {
   mainContractAddress: string; // адрес развернутого MainContract
+  serviceAddress: string; // адрес для получения комиссии
   tonApiKey?: string;
 }
 
@@ -28,6 +29,8 @@ export function initTonContractConfig(config: ContractConfig) {
   console.log(
     "[TON Contracts] Initialized with MainContract:",
     config.mainContractAddress,
+    "Service Address:",
+    config.serviceAddress,
   );
 }
 
@@ -64,7 +67,7 @@ export function createOrderMessage(
 }
 
 /**
- * Создает ячейку с с��общением о депозите от заказчика
+ * Создает ячейку с сообщением о депозите от заказчика
  * Формат: DepositFromCustomerMsg { order_id: Int }
  */
 export function createCustomerDepositMessage(orderId: number): Cell {
