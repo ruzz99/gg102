@@ -9,6 +9,19 @@ import {
 } from "../lib/ton-contracts";
 
 /**
+ * Получить конфиг контракта (адрес главного контракта)
+ */
+export const getContractConfig: RequestHandler = async (req, res) => {
+  try {
+    const mainContractAddress = getMainContractAddress().toString();
+    res.json({ mainContractAddress });
+  } catch (e) {
+    console.error("getContractConfig error:", e);
+    res.status(500).json({ error: "internal_error" });
+  }
+};
+
+/**
  * Получить параметры транзакции для создания заказа
  */
 export const getCreateOrderTransactionParams: RequestHandler = async (
@@ -40,7 +53,7 @@ export const getCreateOrderTransactionParams: RequestHandler = async (
 };
 
 /**
- * Получить параметры транзакции для депозита за��азчика
+ * Получить параметры транзакции для депозита заказчика
  */
 export const getCustomerDepositTransactionParams: RequestHandler = async (
   req,
@@ -233,7 +246,7 @@ export const getOrderDepositInfo: RequestHandler = async (req, res) => {
 };
 
 /**
- * Обновить адрес контракта заказа (для отслеживания)
+ * Обновить адрес контракта зака��а (для отслеживания)
  */
 export const updateOrderContractAddress: RequestHandler = async (
   req,
