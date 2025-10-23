@@ -37,9 +37,14 @@ export function OrderDepositWidget({
   onDepositComplete,
 }: OrderDepositWidgetProps) {
   const [depositInfo, setDepositInfo] = useState<OrderDepositInfo | null>(null);
+  const [mainContractAddress, setMainContractAddress] = useState<string | null>(
+    null,
+  );
   const [loading, setLoading] = useState(false);
+  const [sendingDeposit, setSendingDeposit] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
+  const [tonConnectUI] = useTonConnectUI();
 
   useEffect(() => {
     async function loadDepositInfo() {
