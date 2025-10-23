@@ -47,10 +47,21 @@ export function OrderDepositWidget({
   const [tonConnectUI] = useTonConnectUI();
 
   useEffect(() => {
-    async function loadDepositInfo() {
+    async function loadData() {
       try {
         setLoading(true);
         setError(null);
+
+        // Load contract config
+        const configRes = await fetch(
+          apiUrl("/api/orders/contracts/config"),
+        );
+        if (configRes.ok) {
+          const configData = await configRes.json();
+          setMainContractAddress(configData.mainContractAddress);
+        }
+
+        // Load deposit info
         const response = await fetch(
           apiUrl(`/api/orders/${orderId}/deposit-info`),
         );
@@ -68,7 +79,7 @@ export function OrderDepositWidget({
       }
     }
 
-    loadDepositInfo();
+    loadData();
   }, [orderId]);
 
   if (loading) {
