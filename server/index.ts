@@ -87,6 +87,15 @@ export function createServer() {
   app.get("/api/orders/:id", getOrderById);
   app.patch("/api/orders/:id", updateOrder);
 
+  // Order Contracts API (TON smart contracts)
+  app.post("/api/orders/contracts/create-params", getCreateOrderTransactionParams);
+  app.get("/api/orders/:orderId/deposit-info", getOrderDepositInfo);
+  app.post("/api/orders/:orderId/customer-deposit-params", getCustomerDepositTransactionParams);
+  app.post("/api/orders/:orderId/executor-deposit-params", getExecutorDepositTransactionParams);
+  app.post("/api/orders/:orderId/complete-params", getCompleteOrderTransactionParams);
+  app.post("/api/orders/:orderId/cancel-params", getCancelOrderTransactionParams);
+  app.put("/api/orders/:orderId/contract-address", updateOrderContractAddress);
+
   // Messages API (legacy chat compatibility)
   app.get("/api/messages", listMessages);
   app.post("/api/messages", createMessage);
