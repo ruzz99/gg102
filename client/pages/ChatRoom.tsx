@@ -88,6 +88,30 @@ export default function ChatRoom() {
         deadlineISO: data.conversation?.metadata?.deadlineISO ?? null,
         orderTitle,
       });
+
+      // Load order details if available
+      if (data.conversation?.orderId) {
+        try {
+          const orderRes = await fetch(
+            apiUrl(`/api/orders/${data.conversation.orderId}`),
+          );
+          if (orderRes.ok) {
+            const orderData = await orderRes.json();
+            if (orderData.order) {
+              setOrder({
+                id: orderData.order.id,
+                makerAddress: orderData.order.makerAddress,
+                takerAddress: orderData.order.takerAddress,
+                priceTON: orderData.order.priceTON,
+                nPercent: orderData.order.nPercent,
+                status: orderData.order.status,
+              });
+            }
+          }
+        } catch (e) {
+          console.error("Failed to load order details:", e);
+        }
+      }
       const mapped = (data.messages ?? []).map((m: any) => ({
         id: String(m.id),
         sender: String(m.address || ""),
