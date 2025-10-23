@@ -89,6 +89,7 @@ export function createServer() {
   app.patch("/api/orders/:id", updateOrder);
 
   // Order Contracts API (TON smart contracts)
+  app.get("/api/orders/contracts/config", getContractConfig);
   app.post("/api/orders/contracts/create-params", getCreateOrderTransactionParams);
   app.get("/api/orders/:orderId/deposit-info", getOrderDepositInfo);
   app.post("/api/orders/:orderId/customer-deposit-params", getCustomerDepositTransactionParams);
