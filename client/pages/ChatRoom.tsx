@@ -98,6 +98,22 @@ export default function ChatRoom() {
           if (orderRes.ok) {
             const orderData = await orderRes.json();
             if (orderData.order) {
+              // Also load contract address
+              let contractAddr: string | undefined;
+              try {
+                const contractRes = await fetch(
+                  apiUrl(
+                    `/api/orders/${data.conversation.orderId}/contract-address`,
+                  ),
+                );
+                if (contractRes.ok) {
+                  const contractData = await contractRes.json();
+                  contractAddr = contractData.contractAddress;
+                }
+              } catch {
+                // Contract address not available yet
+              }
+
               setOrder({
                 id: orderData.order.id,
                 makerAddress: orderData.order.makerAddress,
@@ -105,6 +121,7 @@ export default function ChatRoom() {
                 priceTON: orderData.order.priceTON,
                 nPercent: orderData.order.nPercent,
                 status: orderData.order.status,
+                contractAddr,
               });
             }
           }
