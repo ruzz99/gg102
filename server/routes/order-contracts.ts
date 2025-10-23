@@ -5,6 +5,7 @@ import {
   calculateRequiredDeposits,
   validateAddress,
   normalizeAddress,
+  getMainContractAddress,
 } from "../lib/ton-contracts";
 
 /**
@@ -39,7 +40,7 @@ export const getCreateOrderTransactionParams: RequestHandler = async (
 };
 
 /**
- * Получить параметры транзакции для депозита заказчика
+ * Получить параметры транзакции для депозита за��азчика
  */
 export const getCustomerDepositTransactionParams: RequestHandler = async (
   req,
