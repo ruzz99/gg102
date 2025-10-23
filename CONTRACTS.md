@@ -67,18 +67,18 @@ MAIN_CONTRACT_ADDRESS="EQD..." # адрес из развертывания
 
 ## Интеграция в приложение
 
+### Переменные окружения
+
+Добавить в `.env`:
+
+```env
+TON_MAIN_CONTRACT_ADDRESS=EQD...    # адрес развернутого MainContract на блокчейне
+TON_SERVICE_ADDRESS=UQBcLz6eVP6SXz2y2pR1iOPGfbzufOFgwmroTMbQlD9svfSi  # адрес для получения комиссии
+```
+
 ### Настройка сервера
 
-1. Инициализировать TON контракт конфиг в `server/index.ts`:
-
-```typescript
-import { initTonContractConfig } from "./lib/ton-contracts";
-
-// В createServer функции:
-initTonContractConfig({
-  mainContractAddress: process.env.MAIN_CONTRACT_ADDRESS || "",
-});
-```
+Сервер автоматически инициализирует конфиг из переменных окружения в `server/index.ts`.
 
 2. API endpoints для работы с контрактами:
 
@@ -176,7 +176,7 @@ MAIN_CONTRACT_ADDRESS=EQD... # адрес развернутого MainContract
 1. Контракты используют сообщения (messages) вместо вызовов функций
 2. Все суммы в наноTON (1 TON = 1e9 наноTON)
 3. Требуется 0.1+ TON на контракте для обработки пересылок
-4. Тестирование н�� testnet перед развертыванием на mainnet
+4. Тестирование на testnet перед развертыванием на mainnet
 
 ## Тестирование
 
@@ -189,7 +189,7 @@ MAIN_CONTRACT_ADDRESS=EQD... # адрес развернутого MainContract
 
 ⚠️ Перед развертыванием на mainnet:
 
-1. Проверить контракты на безопасность
+1. Проверить контракты на безоп��сность
 2. Протестировать все сценарии на testnet
 3. Убедиться что комиссии и расчеты правильные
 4. Иметь резервные коды для восстановления
