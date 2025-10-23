@@ -29,6 +29,15 @@ import { getConversation, listConversations } from "./routes/conversations";
 import { stream } from "./routes/stream";
 import { postTyping } from "./routes/chat-typing";
 import { postInboxRead } from "./routes/inbox-read";
+import {
+  getCreateOrderTransactionParams,
+  getCustomerDepositTransactionParams,
+  getExecutorDepositTransactionParams,
+  getCompleteOrderTransactionParams,
+  getCancelOrderTransactionParams,
+  getOrderDepositInfo,
+  updateOrderContractAddress,
+} from "./routes/order-contracts";
 
 import { PING_MESSAGE, TON_API_BASE, CORS_ORIGIN } from "./config";
 import { resetDatabase, setDefaultDeadlinesAdmin } from "./routes/admin";
