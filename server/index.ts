@@ -55,6 +55,19 @@ import { ensureSelfChat } from "./routes/chat";
 export function createServer() {
   const app = express();
 
+  // Initialize TON Contracts config (if available)
+  if (TON_MAIN_CONTRACT_ADDRESS) {
+    try {
+      initTonContractConfig({
+        mainContractAddress: TON_MAIN_CONTRACT_ADDRESS,
+        serviceAddress: TON_SERVICE_ADDRESS,
+      });
+      console.log("[Server] TON Contracts initialized");
+    } catch (e) {
+      console.warn("[Server] Failed to initialize TON Contracts:", e);
+    }
+  }
+
   // Middleware
   const origins = (CORS_ORIGIN || "")
     .split(",")
