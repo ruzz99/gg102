@@ -31,11 +31,13 @@
 ### Требования
 
 1. Установить Tact компилятор:
+
 ```bash
 npm install -g @tact-lang/tact
 ```
 
 2. Установить ton-cli:
+
 ```bash
 npm install -g @ton/cli
 ```
@@ -43,6 +45,7 @@ npm install -g @ton/cli
 ### Шаги развертывания
 
 1. **Скомпилировать контракты**:
+
 ```bash
 cd contracts
 tact MainContract.tact
@@ -53,6 +56,7 @@ cd ..
 Это создаст скомпилированные файлы в `contracts/` директории.
 
 2. **Развернуть MainContract на testnet**:
+
 ```bash
 ton contract deploy MainContract.ts 5
 ```
@@ -99,10 +103,10 @@ import { useOrderContracts } from "@/hooks/useOrderContracts";
 
 function MyComponent() {
   const { getCustomerDepositParams, sendCustomerDeposit } = useOrderContracts();
-  
+
   // Получить информацию о депозите
   const depositInfo = await getCustomerDepositParams(orderId);
-  
+
   // Отправить депозит
   await sendCustomerDeposit(orderId, tonConnectUI);
 }
@@ -212,15 +216,17 @@ import { OrderDepositWidget } from "@/components/OrderDepositWidget";
 Пусть `S = 10 TON`, `n = 1%`:
 
 1. **Заказчик депозит**: 10 + 0.1 = 10.1 TON
-2. **Исполнитель депозит**: 10 * 20% = 2 TON
+2. **Исполнитель депозит**: 10 \* 20% = 2 TON
 3. **Итого на контракте**: 12.1 TON
 
 При завершении:
-- Исполнителю: 10 * 120% = 12 TON (работа + возврат депозита)
+
+- Исполнителю: 10 \* 120% = 12 TON (работа + возврат депозита)
 - Проекту: ~0.1 TON (комиссия)
 - Остаток: ≈0
 
 При отмене (до принятия):
+
 - Заказчику: 10 TON
 - Проекту: 0.1 TON (комиссия)
 

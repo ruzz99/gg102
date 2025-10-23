@@ -28,34 +28,31 @@ export function useOrderContracts() {
   /**
    * Получить параметр�� транзакции для депозита заказчика
    */
-  const getCustomerDepositParams = useCallback(
-    async (orderId: string) => {
-      setLoading(true);
-      setError(null);
-      try {
-        const response = await fetch(
-          apiUrl(`/api/orders/${orderId}/deposit-info`),
-        );
-        if (!response.ok) {
-          throw new Error("Failed to get deposit info");
-        }
-        const data: DepositInfo = await response.json();
-        return {
-          orderId,
-          amount: data.deposits.customerDeposit,
-          info: data,
-        };
-      } catch (e) {
-        const message =
-          e instanceof Error ? e.message : "Failed to get deposit params";
-        setError(message);
-        throw e;
-      } finally {
-        setLoading(false);
+  const getCustomerDepositParams = useCallback(async (orderId: string) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await fetch(
+        apiUrl(`/api/orders/${orderId}/deposit-info`),
+      );
+      if (!response.ok) {
+        throw new Error("Failed to get deposit info");
       }
-    },
-    [],
-  );
+      const data: DepositInfo = await response.json();
+      return {
+        orderId,
+        amount: data.deposits.customerDeposit,
+        info: data,
+      };
+    } catch (e) {
+      const message =
+        e instanceof Error ? e.message : "Failed to get deposit params";
+      setError(message);
+      throw e;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   /**
    * Получить параметры транзакции для депозита исполнителя

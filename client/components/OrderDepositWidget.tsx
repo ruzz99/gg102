@@ -124,8 +124,7 @@ export function OrderDepositWidget({
         onDepositRequired();
       }
     } catch (e) {
-      const message =
-        e instanceof Error ? e.message : "Failed to send deposit";
+      const message = e instanceof Error ? e.message : "Failed to send deposit";
       setError(message);
       toast({
         title: "Error",
@@ -186,8 +185,7 @@ export function OrderDepositWidget({
         onDepositRequired();
       }
     } catch (e) {
-      const message =
-        e instanceof Error ? e.message : "Failed to send deposit";
+      const message = e instanceof Error ? e.message : "Failed to send deposit";
       setError(message);
       toast({
         title: "Error",
@@ -236,7 +234,8 @@ export function OrderDepositWidget({
         onDepositComplete();
       }
     } catch (e) {
-      const message = e instanceof Error ? e.message : "Failed to complete order";
+      const message =
+        e instanceof Error ? e.message : "Failed to complete order";
       setError(message);
       toast({
         title: "Error",
@@ -327,12 +326,8 @@ export function OrderDepositWidget({
     );
   }
 
-  const {
-    customerDeposit,
-    executorDeposit,
-    executorPayment,
-    serviceFee,
-  } = depositInfo.deposits;
+  const { customerDeposit, executorDeposit, executorPayment, serviceFee } =
+    depositInfo.deposits;
 
   return (
     <div className="space-y-4 rounded-lg border border-white/10 bg-white/5 p-4">
@@ -346,19 +341,25 @@ export function OrderDepositWidget({
         </div>
         <div className="flex justify-between text-sm">
           <span className="text-white/60">Service Fee:</span>
-          <span className="text-white">{serviceFee.toFixed(3)} TON ({serviceFeePct}%)</span>
+          <span className="text-white">
+            {serviceFee.toFixed(3)} TON ({serviceFeePct}%)
+          </span>
         </div>
       </div>
 
       {/* Customer Deposit */}
       {userRole === "customer" && (
         <div className="space-y-2 rounded-md border border-primary/20 bg-primary/10 p-3">
-          <div className="text-sm font-medium text-primary">Your Deposit (Customer)</div>
+          <div className="text-sm font-medium text-primary">
+            Your Deposit (Customer)
+          </div>
           <div className="text-lg font-semibold text-white">
             {customerDeposit.toFixed(3)} TON
           </div>
           <p className="text-xs text-white/60">
-            Service price + {serviceFeePct}% fee. You'll get {(priceTON - priceTON * serviceFeePct / 100).toFixed(3)} TON back if you cancel.
+            Service price + {serviceFeePct}% fee. You'll get{" "}
+            {(priceTON - (priceTON * serviceFeePct) / 100).toFixed(3)} TON back
+            if you cancel.
           </p>
           {orderStatus === "created" && (
             <Button
@@ -369,11 +370,16 @@ export function OrderDepositWidget({
               {sendingDeposit ? "Sending..." : "Send Deposit"}
             </Button>
           )}
-          {(orderStatus === "waiting_executor" || orderStatus === "in_progress") && (
-            <div className="text-xs text-green-400">✓ Deposit sent ({customerDeposit.toFixed(3)} TON)</div>
+          {(orderStatus === "waiting_executor" ||
+            orderStatus === "in_progress") && (
+            <div className="text-xs text-green-400">
+              ✓ Deposit sent ({customerDeposit.toFixed(3)} TON)
+            </div>
           )}
           {orderStatus === "cancelled" && (
-            <div className="text-xs text-blue-400">↩ Order cancelled - refund processing</div>
+            <div className="text-xs text-blue-400">
+              ↩ Order cancelled - refund processing
+            </div>
           )}
         </div>
       )}
@@ -381,12 +387,15 @@ export function OrderDepositWidget({
       {/* Executor Deposit */}
       {userRole === "executor" && (
         <div className="space-y-2 rounded-md border border-accent/20 bg-accent/10 p-3">
-          <div className="text-sm font-medium text-accent">Your Deposit (Executor)</div>
+          <div className="text-sm font-medium text-accent">
+            Your Deposit (Executor)
+          </div>
           <div className="text-lg font-semibold text-white">
             {executorDeposit.toFixed(3)} TON
           </div>
           <p className="text-xs text-white/60">
-            Refundable security deposit. You'll get {executorPayment.toFixed(3)} TON when work is done.
+            Refundable security deposit. You'll get {executorPayment.toFixed(3)}{" "}
+            TON when work is done.
           </p>
           {orderStatus === "waiting_executor" && (
             <Button
@@ -398,7 +407,9 @@ export function OrderDepositWidget({
             </Button>
           )}
           {(orderStatus === "in_progress" || orderStatus === "completed") && (
-            <div className="text-xs text-green-400">✓ Deposit sent ({executorDeposit.toFixed(3)} TON)</div>
+            <div className="text-xs text-green-400">
+              ✓ Deposit sent ({executorDeposit.toFixed(3)} TON)
+            </div>
           )}
         </div>
       )}
@@ -406,9 +417,12 @@ export function OrderDepositWidget({
       {/* Complete Order (for customer) */}
       {userRole === "customer" && orderStatus === "in_progress" && (
         <div className="space-y-2 rounded-md border border-green-500/20 bg-green-500/10 p-3">
-          <div className="text-sm font-medium text-green-400">Complete & Pay</div>
+          <div className="text-sm font-medium text-green-400">
+            Complete & Pay
+          </div>
           <div className="text-sm text-white/70">
-            When clicked, executor will receive {executorPayment.toFixed(3)} TON (includes their deposit refund)
+            When clicked, executor will receive {executorPayment.toFixed(3)} TON
+            (includes their deposit refund)
           </div>
           <Button
             className="w-full bg-green-600 text-white hover:bg-green-700"

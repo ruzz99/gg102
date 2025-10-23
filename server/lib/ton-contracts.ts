@@ -118,7 +118,8 @@ export function calculateRequiredDeposits(
   const amountNano = toNano(amountTON);
 
   // Депозит заказчика: S + (S * n / 100)
-  const customerDepositNano = amountNano + (amountNano * BigInt(serviceFeePct)) / BigInt(100);
+  const customerDepositNano =
+    amountNano + (amountNano * BigInt(serviceFeePct)) / BigInt(100);
 
   // Депозит исполнителя: S * 20 / 100
   const executorDepositNano = (amountNano * BigInt(20)) / BigInt(100);

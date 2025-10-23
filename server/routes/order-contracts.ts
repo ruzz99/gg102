@@ -32,7 +32,9 @@ export const getCreateOrderTransactionParams: RequestHandler = async (
     const { amount, customerAddress } = req.body;
 
     if (!amount || !customerAddress) {
-      return res.status(400).json({ error: "amount and customerAddress required" });
+      return res
+        .status(400)
+        .json({ error: "amount and customerAddress required" });
     }
 
     if (!validateAddress(customerAddress)) {
@@ -64,9 +66,7 @@ export const getCustomerDepositTransactionParams: RequestHandler = async (
     const { amount } = req.body;
 
     if (!orderId || !amount) {
-      return res
-        .status(400)
-        .json({ error: "orderId and amount required" });
+      return res.status(400).json({ error: "orderId and amount required" });
     }
 
     const order = await prisma.order.findUnique({
@@ -228,10 +228,7 @@ export const getOrderDepositInfo: RequestHandler = async (req, res) => {
       return res.status(404).json({ error: "order_not_found" });
     }
 
-    const deposits = calculateRequiredDeposits(
-      order.priceTON,
-      order.nPercent,
-    );
+    const deposits = calculateRequiredDeposits(order.priceTON, order.nPercent);
 
     res.json({
       orderId: order.id,
@@ -248,10 +245,7 @@ export const getOrderDepositInfo: RequestHandler = async (req, res) => {
 /**
  * Обновить адрес контракта заказа (для отслеживания)
  */
-export const updateOrderContractAddress: RequestHandler = async (
-  req,
-  res,
-) => {
+export const updateOrderContractAddress: RequestHandler = async (req, res) => {
   try {
     const { orderId } = req.params;
     const { contractAddress } = req.body;
