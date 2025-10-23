@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { apiUrl } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { useTonConnectUI } from "@tonconnect/ui-react";
+import { toNano } from "@ton/core";
 
 export interface OrderDepositInfo {
   orderId: string;
