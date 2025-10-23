@@ -282,6 +282,24 @@ export default function ChatRoom() {
           </div>
         )}
 
+        {order && me && (
+          <div className="mb-3">
+            <OrderDepositWidget
+              orderId={order.id}
+              priceTON={order.priceTON}
+              serviceFeePct={order.nPercent}
+              userRole={
+                me === order.makerAddress
+                  ? "customer"
+                  : me === order.takerAddress
+                    ? "executor"
+                    : "viewer"
+              }
+              orderStatus={order.status}
+            />
+          </div>
+        )}
+
         {!me && (
           <div className="rounded-lg border border-white/10 bg-white/5 p-3 text-white/70">
             Connect wallet to access this chat.
