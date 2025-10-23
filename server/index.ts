@@ -38,6 +38,7 @@ import {
   getCancelOrderTransactionParams,
   getOrderDepositInfo,
   updateOrderContractAddress,
+  getOrderContractAddress,
 } from "./routes/order-contracts";
 
 import {
