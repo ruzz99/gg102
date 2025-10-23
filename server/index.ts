@@ -30,6 +30,7 @@ import { stream } from "./routes/stream";
 import { postTyping } from "./routes/chat-typing";
 import { postInboxRead } from "./routes/inbox-read";
 import {
+  getContractConfig,
   getCreateOrderTransactionParams,
   getCustomerDepositTransactionParams,
   getExecutorDepositTransactionParams,
