@@ -37,6 +37,7 @@ export default function ChatRoom() {
   const [conversation, setConversation] = useState<ConversationDetail | null>(
     null,
   );
+  const [order, setOrder] = useState<OrderDetail | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(true);
