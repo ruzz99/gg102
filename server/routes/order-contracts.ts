@@ -246,7 +246,7 @@ export const getOrderDepositInfo: RequestHandler = async (req, res) => {
 };
 
 /**
- * Обновить адрес контракта зака��а (для отслеживания)
+ * Обновить адрес контракта заказа (для отслеживания)
  */
 export const updateOrderContractAddress: RequestHandler = async (
   req,
@@ -276,6 +276,33 @@ export const updateOrderContractAddress: RequestHandler = async (
     res.json({ order });
   } catch (e) {
     console.error("updateOrderContractAddress error:", e);
+    res.status(500).json({ error: "internal_error" });
+  }
+};
+
+/**
+ * Получить адрес контракта заказа
+ */
+export const getOrderContractAddress: RequestHandler = async (req, res) => {
+  try {
+    const { orderId } = req.params;
+
+    if (!orderId) {
+      return res.status(400).json({ error: "orderId required" });
+    }
+
+    const order = await prisma.order.findUnique({
+      where: { id: orderId },
+      select: { contractAddr: true },
+    });
+
+    if (!order) {
+      return res.status(404).json({ error: "order_not_found" });
+    }
+
+    res.json({ contractAddress: order.contractAddr });
+  } catch (e) {
+    console.error("getOrderContractAddress error:", e);
     res.status(500).json({ error: "internal_error" });
   }
 };
