@@ -54,6 +54,7 @@ node deploy-main.js
 ```
 
 **Ожидаемый результат:**
+
 ```
 ✓ Contract deployed at: EQD...mainContractAddress...
 ```
@@ -91,12 +92,21 @@ deployOrderContract().catch(console.error);
 Создайте файл `scripts/deploy-contracts.js`:
 
 ```javascript
-const { Address, beginCell, Cell, TonClient, WalletContractV4, internal, external, SendMode } = require('@ton/ton');
-const { mnemonicToPrivateKey } = require('ton-crypto');
-const fs = require('fs');
+const {
+  Address,
+  beginCell,
+  Cell,
+  TonClient,
+  WalletContractV4,
+  internal,
+  external,
+  SendMode,
+} = require("@ton/ton");
+const { mnemonicToPrivateKey } = require("ton-crypto");
+const fs = require("fs");
 
-const TESTNET_ENDPOINT = 'https://testnet.toncenter.com/api/v2/jsonRPC';
-const MAINNET_ENDPOINT = 'https://toncenter.com/api/v2/jsonRPC';
+const TESTNET_ENDPOINT = "https://testnet.toncenter.com/api/v2/jsonRPC";
+const MAINNET_ENDPOINT = "https://toncenter.com/api/v2/jsonRPC";
 
 async function main() {
   // 1. Инициализировать клиент
@@ -105,9 +115,9 @@ async function main() {
   });
 
   // 2. Загрузить ключи из seed фразы
-  const mnemonic = process.env.TON_MNEMONIC?.split(' ') || [];
+  const mnemonic = process.env.TON_MNEMONIC?.split(" ") || [];
   if (mnemonic.length !== 24) {
-    throw new Error('Invalid mnemonic: expected 24 words');
+    throw new Error("Invalid mnemonic: expected 24 words");
   }
 
   const keyPair = await mnemonicToPrivateKey(mnemonic);
@@ -120,7 +130,7 @@ async function main() {
   // 3. Загрузить скомпилированный контракт
   // Для MainContract нужно получить .cell файл из компиляции Tact
   const mainContractCode = Cell.fromBoc(
-    Buffer.from(require('./contracts/main.compiled').code, 'hex')
+    Buffer.from(require("./contracts/main.compiled").code, "hex"),
   )[0];
 
   // 4. Создать инит данные
@@ -132,7 +142,11 @@ async function main() {
     .endCell();
 
   // 5. Создать адрес контракта
-  const mainContractAddress = new Address(0, mainContractCode.hash, initData.hash);
+  const mainContractAddress = new Address(
+    0,
+    mainContractCode.hash,
+    initData.hash,
+  );
 
   console.log(`Main Contract address: ${mainContractAddress}`);
 
@@ -160,12 +174,14 @@ curl https://testnet.toncenter.com/api/v2/getAddressInformation?address={ADDRESS
 После развертывания контрактов:
 
 1. Добавить адреса в `.env`:
+
 ```env
 TON_MAIN_CONTRACT_ADDRESS=EQD...
 TON_SERVICE_ADDRESS=UQBcLz6eVP6SXz2y2pR1iOPGfbzufOFgwmroTMbQlD9svfSi
 ```
 
 2. Перезагрузить сервер:
+
 ```bash
 npm run dev
 ```
@@ -180,6 +196,7 @@ npm run dev
 4. ✅ Убедиться что контракт прошел аудит (опционально для небольших проектов)
 
 Процедура развертывания на mainnet идентична testnet, просто используйте:
+
 - `MAINNET_ENDPOINT` вместо `TESTNET_ENDPOINT`
 - Реальные TON вместо тестовых
 - Проверяйте все адреса в `https://tonscan.org/`
@@ -187,18 +204,22 @@ npm run dev
 ## Решение проблем
 
 ### Ошибка: "Invalid code cell"
+
 - Убедитесь что контракт скомпилирован в файл `.cell`
 - Проверьте путь к скомпилированному файлу
 
 ### Ошибка: "Insufficient balance"
+
 - Убедитесь что на кошельке достаточно TON для газа
 - На testnet получите дополнительные TON
 
 ### Ошибка: "Address already exists"
+
 - Контракт уже развернут по этому адресу
 - Используйте существующий адрес
 
-### Контракт показывает "0xEQB_..." вместо правильного адреса
+### Контракт показывает "0xEQB\_..." вместо правильного адреса
+
 - Это нормально - это адрес в другом формате
 - Оба формата работают: `EQD...` и `0:...`
 

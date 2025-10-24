@@ -7,17 +7,18 @@
 ### 1. Smart Contracts (Tact)
 
 #### OrderContract.tact (186 строк)
+
 ```
 📍 contracts/OrderContract.tact
 
 ✓ Правильные расчеты платежей:
   - При завершении: Исполнителю S*120%, Проекту ~S*n%, Остаток ≈0
   - При отмене: Заказчику S, Проекту S*n%
-  
+
 ✓ Управление депозитам��:
   - Заказчик: S + (S * n/100)
   - Исполнитель: S * 20/100 (рефундируемый)
-  
+
 ✓ Состояния заказа:
   - 0 = created
   - 1 = waiting_executor
@@ -29,6 +30,7 @@
 ```
 
 #### MainContract.tact (82 строки)
+
 ```
 📍 contracts/MainContract.tact
 
@@ -41,6 +43,7 @@
 ### 2. Сервер интеграция
 
 #### server/lib/ton-contracts.ts (250+ строк)
+
 ```
 ✓ initTonContractConfig() - инициализация конфига
 ✓ getContractConfig() - получить конфиг
@@ -51,23 +54,25 @@
 ```
 
 #### server/routes/order-contracts.ts (302+ строки)
+
 ```
 ✓ GET  /api/orders/contracts/config
   → Получить адреса контрактов и конфиг
-  
+
 ✓ GET  /api/orders/:orderId/deposit-info
   → Информация о требуемых депозитах
-  
+
 ✓ GET  /api/orders/:orderId/contract-address
   → Получить адрес OrderContract для заказа
-  
+
 ✓ PUT  /api/orders/:orderId/contract-address
   → Сохранить адрес развернутого OrderContract
-  
+
 ✓ Дополнительные endpoints для параметров транзакций
 ```
 
 #### server/index.ts (обновлен)
+
 ```
 ✓ Инициализация TON контрактов на старте
 ✓ Регистрация всех API endpoints
@@ -75,6 +80,7 @@
 ```
 
 #### server/config.ts (обновлен)
+
 ```
 ✓ TON_MAIN_CONTRACT_ADDRESS
 ✓ TON_SERVICE_ADDRESS (по умолчанию: UQBcLz6eVP6SXz2y2pR1iOPGfbzufOFgwmroTMbQlD9svfSi)
@@ -83,6 +89,7 @@
 ### 3. Клиентская интеграция
 
 #### client/components/OrderDepositWidget.tsx (464 строки)
+
 ```
 ✓ Полный UI для управления депозитами
 ✓ Отображение расчетов платежей
@@ -100,6 +107,7 @@
 ```
 
 #### client/pages/ChatRoom.tsx (обновлена)
+
 ```
 ✓ Загрузка информации о заказе при открытии чата
 ✓ Загрузка адреса OrderContract
@@ -111,6 +119,7 @@
 ### 4. Документация
 
 #### CONTRACTS.md (240+ строк)
+
 ```
 ✓ Архитектура контрактов
 ✓ Процедура развертывания
@@ -121,6 +130,7 @@
 ```
 
 #### DEPLOY_CONTRACTS.md (224 строки)
+
 ```
 ✓ Требования и установка инструментов
 ✓ Пошаговое развертывание на testnet
@@ -131,6 +141,7 @@
 ```
 
 #### TON_TESTING_GUIDE.md (278 строк)
+
 ```
 ✓ Быстрый старт
 ✓ Полные тестовые сценарии
@@ -178,22 +189,26 @@ npm run dev
 ### Пример: Заказ на 10 TON с комиссией 1%
 
 **На начало:**
+
 - Заказчик отправляет: 10 + 0.1 = 10.1 TON
 - Исполнитель отправляет: 2 TON
 - **Всего на контракте: 12.1 TON**
 
 **При завершении:**
-- Исполнителю: 10 * 120% = 12 TON ✓
+
+- Исполнителю: 10 \* 120% = 12 TON ✓
 - Проекту: ~0.1 TON (комиссия) ✓
 - **Остаток: ≈0 TON** ✓
 
 **При отмене (до принятия):**
+
 - Заказчику: 10 TON ✓
 - Проекту: 0.1 TON (комиссия) ✓
 
 ## 🔧 Технические детали
 
 ### Интеграция с TonConnect
+
 ```typescript
 // Отправка депозита через TonConnect
 const transaction = {
@@ -211,27 +226,30 @@ const result = await tonConnectUI.sendTransaction(transaction);
 ```
 
 ### API для получения информации
+
 ```typescript
 // Получить депозиты
-const response = await fetch('/api/orders/{orderId}/deposit-info');
+const response = await fetch("/api/orders/{orderId}/deposit-info");
 const { deposits } = await response.json();
 
 // Обновить адрес контракта после развертывания
 await fetch(`/api/orders/{orderId}/contract-address`, {
-  method: 'PUT',
-  body: JSON.stringify({ contractAddress: 'EQD...' })
+  method: "PUT",
+  body: JSON.stringify({ contractAddress: "EQD..." }),
 });
 ```
 
 ## 🔐 Безопасность
 
 ✅ **Реализовано:**
+
 - Валидация адресов TON на сервере
 - Проверка ролей пользователей (customer/executor)
 - Правильная обработка денежных сумм (BigInt)
 - Минимизация остатка на контракте (≈0)
 
 ⚠️ **Рекомендации:**
+
 1. Перед mainnet развертыванием - пройти аудит контр��ктов
 2. Изучить логику распределения средств в OrderContract
 3. Проверить расчеты для разных комиссий (не только 1%)
@@ -240,6 +258,7 @@ await fetch(`/api/orders/{orderId}/contract-address`, {
 ## 📝 Файлы которые были изменены/созданы
 
 ### Созданные файлы:
+
 ```
 ✓ contracts/OrderContract.tact
 ✓ contracts/MainContract.tact
@@ -253,6 +272,7 @@ await fetch(`/api/orders/{orderId}/contract-address`, {
 ```
 
 ### Обновленные файлы:
+
 ```
 ✓ server/index.ts (добавлены импорты и инициализация)
 ✓ server/config.ts (добавлены переменные TON контрактов)
