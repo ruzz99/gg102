@@ -4,6 +4,7 @@ import { useWalletAddress } from "@/hooks/useTon";
 import { apiUrl } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { OrderDepositWidget } from "@/components/OrderDepositWidget";
 
 interface ConversationDetail {
   id: string;
@@ -12,6 +13,16 @@ interface ConversationDetail {
   title?: string | null;
   deadlineISO?: string | null;
   orderTitle?: string | null;
+}
+
+interface OrderDetail {
+  id: string;
+  makerAddress: string;
+  takerAddress?: string | null;
+  priceTON: number;
+  nPercent: number;
+  status: string;
+  contractAddr?: string;
 }
 
 interface Message {
@@ -27,6 +38,7 @@ export default function ChatRoom() {
   const [conversation, setConversation] = useState<ConversationDetail | null>(
     null,
   );
+  const [order, setOrder] = useState<OrderDetail | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(true);
@@ -77,6 +89,47 @@ export default function ChatRoom() {
         deadlineISO: data.conversation?.metadata?.deadlineISO ?? null,
         orderTitle,
       });
+
+      // Load order details if available
+      if (data.conversation?.orderId) {
+        try {
+          const orderRes = await fetch(
+            apiUrl(`/api/orders/${data.conversation.orderId}`),
+          );
+          if (orderRes.ok) {
+            const orderData = await orderRes.json();
+            if (orderData.order) {
+              // Also load contract address
+              let contractAddr: string | undefined;
+              try {
+                const contractRes = await fetch(
+                  apiUrl(
+                    `/api/orders/${data.conversation.orderId}/contract-address`,
+                  ),
+                );
+                if (contractRes.ok) {
+                  const contractData = await contractRes.json();
+                  contractAddr = contractData.contractAddress;
+                }
+              } catch {
+                // Contract address not available yet
+              }
+
+              setOrder({
+                id: orderData.order.id,
+                makerAddress: orderData.order.makerAddress,
+                takerAddress: orderData.order.takerAddress,
+                priceTON: orderData.order.priceTON,
+                nPercent: orderData.order.nPercent,
+                status: orderData.order.status,
+                contractAddr,
+              });
+            }
+          }
+        } catch (e) {
+          console.error("Failed to load order details:", e);
+        }
+      }
       const mapped = (data.messages ?? []).map((m: any) => ({
         id: String(m.id),
         sender: String(m.address || ""),
@@ -244,6 +297,25 @@ export default function ChatRoom() {
         {conversation?.deadlineISO && (
           <div className="mb-2 text-xs text-white/60">
             Deadline: {new Date(conversation.deadlineISO).toLocaleString()}
+          </div>
+        )}
+
+        {order && me && (
+          <div className="mb-3">
+            <OrderDepositWidget
+              orderId={order.id}
+              priceTON={order.priceTON}
+              serviceFeePct={order.nPercent}
+              userRole={
+                me === order.makerAddress
+                  ? "customer"
+                  : me === order.takerAddress
+                    ? "executor"
+                    : "viewer"
+              }
+              orderStatus={order.status}
+              contractAddress={order.contractAddr}
+            />
           </div>
         )}
 

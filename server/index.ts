@@ -29,14 +29,45 @@ import { getConversation, listConversations } from "./routes/conversations";
 import { stream } from "./routes/stream";
 import { postTyping } from "./routes/chat-typing";
 import { postInboxRead } from "./routes/inbox-read";
+import {
+  getContractConfig,
+  getCreateOrderTransactionParams,
+  getCustomerDepositTransactionParams,
+  getExecutorDepositTransactionParams,
+  getCompleteOrderTransactionParams,
+  getCancelOrderTransactionParams,
+  getOrderDepositInfo,
+  updateOrderContractAddress,
+  getOrderContractAddress,
+} from "./routes/order-contracts";
 
-import { PING_MESSAGE, TON_API_BASE, CORS_ORIGIN } from "./config";
+import {
+  PING_MESSAGE,
+  TON_API_BASE,
+  CORS_ORIGIN,
+  TON_MAIN_CONTRACT_ADDRESS,
+  TON_SERVICE_ADDRESS,
+} from "./config";
+import { initTonContractConfig } from "./lib/ton-contracts";
 import { resetDatabase, setDefaultDeadlinesAdmin } from "./routes/admin";
 import { handleTelegramWebhook } from "./routes/telegram";
 import { ensureSelfChat } from "./routes/chat";
 
 export function createServer() {
   const app = express();
+
+  // Initialize TON Contracts config (if available)
+  if (TON_MAIN_CONTRACT_ADDRESS) {
+    try {
+      initTonContractConfig({
+        mainContractAddress: TON_MAIN_CONTRACT_ADDRESS,
+        serviceAddress: TON_SERVICE_ADDRESS,
+      });
+      console.log("[Server] TON Contracts initialized");
+    } catch (e) {
+      console.warn("[Server] Failed to initialize TON Contracts:", e);
+    }
+  }
 
   // Middleware
   const origins = (CORS_ORIGIN || "")
@@ -77,6 +108,32 @@ export function createServer() {
   app.post("/api/orders", createOrder);
   app.get("/api/orders/:id", getOrderById);
   app.patch("/api/orders/:id", updateOrder);
+
+  // Order Contracts API (TON smart contracts)
+  app.get("/api/orders/contracts/config", getContractConfig);
+  app.post(
+    "/api/orders/contracts/create-params",
+    getCreateOrderTransactionParams,
+  );
+  app.get("/api/orders/:orderId/deposit-info", getOrderDepositInfo);
+  app.get("/api/orders/:orderId/contract-address", getOrderContractAddress);
+  app.put("/api/orders/:orderId/contract-address", updateOrderContractAddress);
+  app.post(
+    "/api/orders/:orderId/customer-deposit-params",
+    getCustomerDepositTransactionParams,
+  );
+  app.post(
+    "/api/orders/:orderId/executor-deposit-params",
+    getExecutorDepositTransactionParams,
+  );
+  app.post(
+    "/api/orders/:orderId/complete-params",
+    getCompleteOrderTransactionParams,
+  );
+  app.post(
+    "/api/orders/:orderId/cancel-params",
+    getCancelOrderTransactionParams,
+  );
 
   // Messages API (legacy chat compatibility)
   app.get("/api/messages", listMessages);
